@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SWOT Decision Lab — BUS4250</title>
+<style>
+  /* ============================================================
+     PALETTE — executive decision lab: navy + blue + green +
+     restrained amber on white / light-gray (bright mode only)
+     ============================================================ */
+  :root{
+    --bg:#eef2f7;
+    --surface:#ffffff;
+    --surface-2:#f3f6fb;
+    --ink:#111d30;
+    --ink-soft:#3d4a5e;
+    --ink-faint:#697687;
+    --line:#dbe2ec;
+    --navy:#12233d;
+    --blue:#1f5fb0;
+    --blue-2:#2b7bd6;
+    --green:#1a7a4f;
+    --amber:#c07d12;
+    --correct:#0f6b3d; --correct-bg:#e5f5ec;
+    --review:#3a4658; --review-bg:#eef1f6;
+    /* quadrant identities (paired with icons + labels, never color alone) */
+    --s:#1a7a4f; --s-bg:#e6f5ec;      /* Strengths  */
+    --w:#c07d12; --w-bg:#fbf1dd;      /* Weaknesses */
+    --o:#1f5fb0; --o-bg:#e8f0fb;      /* Opportunities */
+    --t:#5b4a86; --t-bg:#eee9f7;      /* Threats */
+    --focus:#b45309;
+    --radius:14px;
+    --shadow:0 1px 2px rgba(17,29,48,.06),0 8px 24px rgba(17,29,48,.08);
+    font-synthesis:none;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.6;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1000px;margin:0 auto;padding:22px 18px 64px;}
+
+  /* Header (text-only university name; NO logo / branding anywhere) */
+  .masthead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 18px;background:var(--surface);
+    border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);margin-bottom:16px;}
+  .uni{font-weight:800;letter-spacing:-.01em;color:var(--navy);font-size:15px;}
+  .course-chip{margin-left:auto;font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--amber);
+    background:#fbf0da;border:1px solid #f0dcaf;padding:5px 10px;border-radius:999px;text-transform:uppercase;}
+
+  .hero{background:linear-gradient(135deg,#12233d 0%,#1f5fb0 60%,#1a7a4f 150%);color:#fff;border-radius:var(--radius);
+    padding:22px 24px;box-shadow:var(--shadow);margin-bottom:16px;}
+  .hero .live{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:800;letter-spacing:.11em;
+    text-transform:uppercase;background:rgba(255,255,255,.16);padding:5px 11px;border-radius:999px;margin-bottom:11px;}
+  .hero h1{margin:.05em 0 .3em;font-size:clamp(22px,4.4vw,31px);line-height:1.12;letter-spacing:-.02em;}
+  .hero p{margin:0;max-width:66ch;color:#dbe6f4;font-size:14.5px;}
+
+  .stepper{list-style:none;display:flex;gap:7px;margin:14px 0 0;padding:0;flex-wrap:wrap;}
+  .stepper li{flex:1 1 0;min-width:120px;display:flex;align-items:center;gap:8px;background:var(--surface);
+    border:1px solid var(--line);border-radius:11px;padding:8px 10px;font-size:12px;color:var(--ink-faint);}
+  .stepper .dot{width:23px;height:23px;flex:0 0 23px;border-radius:7px;background:var(--surface-2);color:var(--ink-faint);
+    display:grid;place-items:center;border:1px solid var(--line);font-size:11px;font-weight:700;}
+  .stepper li[aria-current="step"]{border-color:var(--blue);box-shadow:0 0 0 2px #d5e5f6 inset;}
+  .stepper li[aria-current="step"] .dot{background:var(--blue);color:#fff;border-color:var(--blue);}
+  .stepper li.done{color:var(--ink);}
+  .stepper li.done .dot{background:var(--correct-bg);color:var(--correct);border-color:#bfe6cf;}
+  .stepper .lab{font-weight:600;line-height:1.15;}
+
+  .progress .meta{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--ink-faint);margin:14px 0 6px;font-weight:600;flex-wrap:wrap;}
+  .bar{height:9px;background:#dae2ee;border-radius:999px;overflow:hidden;}
+  .bar>span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--amber));border-radius:999px;transition:width .3s ease;}
+
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px 22px 24px;margin-top:16px;}
+  .eyebrow{font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--blue);margin:0 0 6px;}
+  h2.q{font-size:clamp(18px,3vw,22px);margin:0 0 8px;letter-spacing:-.01em;line-height:1.25;}
+  .lead{color:var(--ink-soft);margin:0 0 16px;}
+  .scenario{background:var(--surface-2);border:1px solid var(--line);border-left:4px solid var(--amber);border-radius:10px;padding:14px 16px;margin:0 0 16px;}
+  .scenario p{margin:0;color:var(--ink-soft);font-size:14.5px;}
+
+  /* Stage 1 — briefing cards */
+  .briefgrid{display:grid;gap:11px;grid-template-columns:repeat(2,1fr);}
+  @media(max-width:660px){.briefgrid{grid-template-columns:1fr;}}
+  .bcard{border:1px solid var(--line);border-radius:11px;background:var(--surface);padding:0;text-align:left;cursor:pointer;
+    display:flex;gap:11px;align-items:flex-start;padding:13px 14px;font:inherit;transition:.12s;width:100%;}
+  .bcard:hover{border-color:#a9c6e6;background:#f7faff;}
+  .bcard:focus-visible{outline:3px solid var(--focus);outline-offset:2px;}
+  .bcard .n{flex:0 0 26px;width:26px;height:26px;border-radius:7px;background:var(--surface-2);border:1px solid var(--line);
+    color:var(--ink-faint);font-weight:800;font-size:12px;display:grid;place-items:center;}
+  .bcard .bt{font-size:14px;font-weight:600;color:var(--ink);}
+  .bcard .rev{margin-left:auto;flex:0 0 auto;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;color:var(--ink-faint);display:inline-flex;align-items:center;gap:4px;}
+  .bcard.reviewed{border-color:#bcd9c8;background:#f4fbf7;}
+  .bcard.reviewed .n{background:var(--correct-bg);color:var(--correct);border-color:#bfe6cf;}
+  .bcard.reviewed .rev{color:var(--correct);}
+  .bcard .rev svg{width:13px;height:13px;}
+
+  /* SWOT + priorities placement engine */
+  .placewrap{display:grid;gap:14px;}
+  .tray{border:1px dashed var(--line);border-radius:12px;background:var(--surface-2);padding:12px;}
+  .tray h4{margin:0 0 9px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-faint);}
+  .tray .items{display:flex;flex-wrap:wrap;gap:8px;}
+  .tray .empty{font-size:13px;color:var(--ink-faint);font-style:italic;}
+  .tile{appearance:none;font:inherit;text-align:left;border:2px solid var(--line);background:#fff;border-radius:9px;
+    padding:9px 12px;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer;transition:.12s;max-width:100%;}
+  .tile:hover{border-color:#a9c6e6;}
+  .tile:focus-visible{outline:3px solid var(--focus);outline-offset:2px;}
+  .tile.sel{border-color:var(--blue);background:#eaf1fa;box-shadow:0 0 0 2px #cfe0f5 inset;}
+  .tile .cn{display:inline-block;font-size:11px;font-weight:800;color:var(--ink-faint);margin-right:6px;}
+  .tile.ok{border-color:#84cfa3;background:var(--correct-bg);}
+  .tile.bad{border-color:#e0a97a;background:#fbf1dd;}
+  .tile .mk{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;margin-left:6px;}
+  .tile.ok .mk{color:var(--correct);} .tile.bad .mk{color:var(--amber);}
+
+  .zones{display:grid;gap:12px;grid-template-columns:1fr 1fr;}
+  .zones.three{grid-template-columns:repeat(3,1fr);}
+  @media(max-width:660px){.zones,.zones.three{grid-template-columns:1fr;}}
+  .zone{border:2px solid var(--line);border-radius:12px;background:var(--surface);padding:12px;min-height:120px;display:flex;flex-direction:column;gap:9px;}
+  .zone .zh{display:flex;align-items:center;gap:9px;}
+  .zone .zi{width:30px;height:30px;flex:0 0 30px;border-radius:8px;display:grid;place-items:center;color:#fff;}
+  .zone .zt{font-weight:800;font-size:14px;}
+  .zone .zt small{display:block;font-weight:600;font-size:11px;color:var(--ink-faint);}
+  .zone .placebtn{margin-left:auto;font:inherit;font-size:12px;font-weight:700;border:2px solid var(--line);background:var(--surface-2);
+    color:var(--ink-soft);border-radius:8px;padding:6px 11px;cursor:pointer;}
+  .zone .placebtn:enabled:hover{border-color:var(--blue);color:var(--blue);}
+  .zone .placebtn:focus-visible{outline:3px solid var(--focus);outline-offset:2px;}
+  .zone .placebtn:disabled{opacity:.5;cursor:not-allowed;}
+  .zone .slots{display:flex;flex-direction:column;gap:7px;}
+  .zone .slots .tile{width:100%;}
+  .z-s{border-top:4px solid var(--s);} .z-s .zi{background:var(--s);} .z-s .zt{color:var(--s);}
+  .z-w{border-top:4px solid var(--w);} .z-w .zi{background:var(--w);} .z-w .zt{color:var(--w);}
+  .z-o{border-top:4px solid var(--o);} .z-o .zi{background:var(--o);} .z-o .zt{color:var(--o);}
+  .z-t{border-top:4px solid var(--t);} .z-t .zi{background:var(--t);} .z-t .zt{color:var(--t);}
+  .z-act{border-top:4px solid var(--amber);} .z-act .zi{background:var(--amber);} .z-act .zt{color:var(--amber);}
+  .z-build{border-top:4px solid var(--blue);} .z-build .zi{background:var(--blue);} .z-build .zt{color:var(--blue);}
+  .z-mon{border-top:4px solid var(--navy);} .z-mon .zi{background:var(--navy);} .z-mon .zt{color:var(--navy);}
+
+  .selbar{font-size:13px;font-weight:600;color:var(--ink-soft);background:var(--surface-2);border:1px solid var(--line);
+    border-radius:9px;padding:9px 12px;}
+  .selbar b{color:var(--blue);}
+
+  /* connections + options */
+  .conn{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:14px 16px;margin-bottom:12px;}
+  .conn .pair{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;}
+  .pill{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;padding:5px 10px;border-radius:999px;border:1px solid;}
+  .pill.s{color:var(--s);background:var(--s-bg);border-color:#bfe3cd;}
+  .pill.w{color:var(--w);background:var(--w-bg);border-color:#eddbb0;}
+  .pill.o{color:var(--o);background:var(--o-bg);border-color:#bfd6f2;}
+  .pill.t{color:var(--t);background:var(--t-bg);border-color:#d3c9ea;}
+  .options{display:grid;gap:10px;}
+  .opt{position:relative;display:flex;align-items:flex-start;gap:12px;border:2px solid var(--line);border-radius:11px;background:var(--surface);padding:12px 14px;cursor:pointer;transition:.15s;}
+  .opt:hover{border-color:#a9c6e6;background:#f6faff;}
+  .opt input{position:absolute;opacity:0;width:0;height:0;}
+  .opt .box{width:21px;height:21px;flex:0 0 21px;margin-top:1px;border:2px solid #b7c8dd;border-radius:50%;display:grid;place-items:center;color:#fff;background:#fff;}
+  .opt.chk .box{border-radius:6px;}
+  .opt .box svg{width:13px;height:13px;opacity:0;}
+  .opt .otxt{font-size:14px;font-weight:600;color:var(--ink);}
+  .opt:focus-within{outline:3px solid var(--focus);outline-offset:2px;}
+  .opt.sel{border-color:var(--blue);background:#eaf1fa;}
+  .opt.sel .box{background:var(--blue);border-color:var(--blue);}
+  .opt.sel .box svg{opacity:1;}
+  .opt.locked,.opt.locked:hover{cursor:default;}
+  .opt.correct{border-color:#84cfa3;background:var(--correct-bg);}
+  .opt.chosenwrong{border-color:#b7c1cf;background:var(--review-bg);}
+  .badge{display:none;align-items:center;gap:5px;margin-left:auto;font-size:11.5px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;padding:3px 9px;border-radius:999px;white-space:nowrap;}
+  .opt.correct .badge.b-correct{display:inline-flex;background:#cdeedb;color:var(--correct);}
+  .opt.chosenwrong .badge.b-wrong{display:inline-flex;background:#dde3ea;color:var(--review);}
+
+  .cfb{display:none;margin-top:10px;border-radius:10px;padding:10px 12px;font-size:13.5px;border:1px solid var(--line);}
+  .cfb.on{display:block;} .cfb.ok{background:var(--correct-bg);border-color:#bfe6cf;color:#134e33;} .cfb.no{background:var(--review-bg);border-color:#d6dde6;color:var(--review);}
+  .cfb .lb{font-weight:800;text-transform:uppercase;font-size:11px;letter-spacing:.04em;margin-right:6px;}
+
+  /* Feedback */
+  .feedback{margin-top:14px;border-radius:12px;padding:14px 16px;border:1px solid var(--line);display:none;background:var(--surface-2);}
+  .feedback.on{display:block;}
+  .feedback .fhead{display:flex;align-items:center;gap:9px;font-weight:800;font-size:14px;margin-bottom:5px;}
+  .feedback .fhead .tag{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:3px 9px;border-radius:999px;}
+  .feedback.f-ok{background:var(--correct-bg);border-color:#bfe6cf;} .feedback.f-ok .tag{background:#cdeedb;color:var(--correct);}
+  .feedback.f-part{background:#fbf1dd;border-color:#eddbb0;} .feedback.f-part .tag{background:#f3e2b8;color:var(--amber);}
+  .feedback.f-no{background:var(--review-bg);border-color:#d6dde6;} .feedback.f-no .tag{background:#dde3ea;color:var(--review);}
+  .feedback p{margin:0 0 6px;color:var(--ink-soft);font-size:14px;} .feedback p:last-child{margin-bottom:0;}
+
+  .actions{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px;flex-wrap:wrap;}
+  .selnote{font-size:13px;color:var(--ink-faint);font-weight:600;}
+  .navbtns{display:flex;gap:10px;margin-left:auto;flex-wrap:wrap;}
+  .btn{appearance:none;border:0;cursor:pointer;font:inherit;font-weight:700;padding:12px 20px;border-radius:11px;background:var(--blue);color:#fff;transition:.15s;font-size:14.5px;}
+  .btn:hover{background:#1a5199;} .btn:active{transform:translateY(1px);}
+  .btn:focus-visible{outline:3px solid var(--focus);outline-offset:3px;}
+  .btn[disabled]{background:#bccadd;cursor:not-allowed;color:#eef2f7;}
+  .btn.ghost{background:var(--surface);color:var(--blue);border:2px solid var(--blue);} .btn.ghost:hover{background:#eaf1fa;}
+  .btn.amber{background:var(--amber);} .btn.amber:hover{background:#a56a0e;}
+  .btn.small{padding:9px 15px;font-size:13.5px;}
+  .hidden{display:none !important;}
+
+  /* Results */
+  .score-ring{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:14px;}
+  .ring{--p:0;width:114px;height:114px;border-radius:50%;flex:0 0 114px;display:grid;place-items:center;background:conic-gradient(var(--green) calc(var(--p)*1%),#dae2ee 0);}
+  .ring .inner{width:90px;height:90px;border-radius:50%;background:var(--surface);display:grid;place-items:center;text-align:center;}
+  .ring .num{font-size:25px;font-weight:800;color:var(--ink);line-height:1;}
+  .ring .den{font-size:11px;color:var(--ink-faint);}
+  .score-msg h2{margin:0 0 4px;font-size:21px;} .score-msg p{margin:0;color:var(--ink-soft);}
+  .breakdown{display:grid;gap:10px;margin:8px 0 18px;}
+  .brow{display:flex;align-items:center;gap:12px;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 15px;}
+  .brow .bname{font-weight:700;font-size:14px;color:var(--ink);flex:1;} .brow .bnum{font-weight:800;font-size:14px;color:var(--blue);}
+  .brow .btrack{flex:0 0 100px;height:8px;background:#dae2ee;border-radius:999px;overflow:hidden;} .brow .btrack span{display:block;height:100%;background:var(--blue-2);border-radius:999px;}
+  @media(max-width:520px){.brow .btrack{display:none;}}
+  .conclusion{border:1px solid var(--line);border-left:4px solid var(--green);background:var(--surface-2);border-radius:10px;padding:14px 16px;margin-bottom:14px;} .conclusion b{color:var(--ink);}
+  footer.note{margin-top:22px;text-align:center;font-size:12px;color:var(--ink-faint);}
+
+  /* completed SWOT (results/review) */
+  .swotview{display:grid;gap:10px;grid-template-columns:1fr 1fr;margin:6px 0 14px;}
+  @media(max-width:600px){.swotview{grid-template-columns:1fr;}}
+  .svq{border:2px solid var(--line);border-radius:12px;padding:12px;}
+  .svq .zh{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+  .svq .zi{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;color:#fff;}
+  .svq ul{margin:0;padding-left:18px;} .svq li{font-size:13px;color:var(--ink-soft);margin-bottom:4px;}
+  .svq.z-s{border-top:4px solid var(--s);} .svq.z-s .zi{background:var(--s);} .svq.z-s .zt{color:var(--s);font-weight:800;}
+  .svq.z-w{border-top:4px solid var(--w);} .svq.z-w .zi{background:var(--w);} .svq.z-w .zt{color:var(--w);font-weight:800;}
+  .svq.z-o{border-top:4px solid var(--o);} .svq.z-o .zi{background:var(--o);} .svq.z-o .zt{color:var(--o);font-weight:800;}
+  .svq.z-t{border-top:4px solid var(--t);} .svq.z-t .zi{background:var(--t);} .svq.z-t .zt{color:var(--t);font-weight:800;}
+  .visually-hidden{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="masthead">
+    <span class="uni">Nexford University</span>
+    <span class="course-chip">BUS4250 · Practice Activity</span>
+  </header>
+
+  <section class="hero" aria-labelledby="mainTitle">
+    <span class="live">Executive Decision Lab</span>
+    <h1 id="mainTitle">SWOT Decision Lab</h1>
+    <p>Combine Northstar Outdoor Equipment's internal and external evidence into a working SWOT, connect the factors, set priorities, and recommend a realistic strategic direction for its direct-to-consumer expansion.</p>
+  </section>
+
+  <!-- INTRO -->
+  <section class="panel" id="intro" aria-labelledby="introHead">
+    <p class="eyebrow">Briefing</p>
+    <h2 class="q" id="introHead">Northstar Outdoor Equipment</h2>
+    <div class="scenario">
+      <p>Northstar is a mid-sized Colorado company designing and selling tents, backpacks, camping furniture, and outdoor cooking gear through regional retailers and its website. It is evaluating further direct-to-consumer expansion. Your task: organize the evidence into a SWOT, connect the factors, set priorities, and choose a strategy that matches internal readiness with external conditions.</p>
+    </div>
+    <p class="lead">A SWOT is only useful when the four quadrants are read together — an opportunity is stronger when it matches a strength, and a threat is more serious when it exposes a weakness. You'll work through five stages and earn up to 100 points.</p>
+    <div class="actions"><span></span><div class="navbtns"><button class="btn" id="startBtn" type="button">Enter the lab</button></div></div>
+  </section>
+
+  <!-- APP -->
+  <section class="panel hidden" id="app" aria-labelledby="viewHead">
+    <ol class="stepper" id="stepper" aria-label="Five stages">
+      <li data-s="1"><span class="dot" aria-hidden="true">1</span><span class="lab">Evidence</span></li>
+      <li data-s="2"><span class="dot" aria-hidden="true">2</span><span class="lab">Build SWOT</span></li>
+      <li data-s="3"><span class="dot" aria-hidden="true">3</span><span class="lab">Connect</span></li>
+      <li data-s="4"><span class="dot" aria-hidden="true">4</span><span class="lab">Priorities</span></li>
+      <li data-s="5"><span class="dot" aria-hidden="true">5</span><span class="lab">Decision</span></li>
+    </ol>
+    <div class="progress">
+      <div class="meta"><span id="viewLabel">Stage 1 · Evidence Briefing</span><span id="viewCount"></span></div>
+      <div class="bar" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0"><span id="progFill" style="width:0%"></span></div>
+    </div>
+    <div id="viewBody" style="margin-top:16px;"></div>
+  </section>
+
+  <footer class="note">Nexford University · BUS4250 Strategy &amp; Organizational Planning · Practice Activity</footer>
+</div>
+
+<script>
+"use strict";
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  var el=function(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;};
+  var ICON_CHECK='<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 6 9 17l-5-5" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var ICON_X='<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
+  // quadrant icons
+  var IC_S='<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 20V10m6 10V4m6 16v-7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+  var IC_W='<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var IC_O='<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.6.6 1 1.4 1 2.5h6c0-1.1.4-1.9 1-2.5A6 6 0 0 0 12 3Z" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var IC_T='<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 2 20h20L12 3Zm0 6v5m0 3h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var IC_EYE='<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.5" stroke="currentColor" stroke-width="2"/></svg>';
+
+  /* ============================================================
+     DATA
+     ============================================================ */
+  var EVIDENCE=[
+    {n:1, t:"Northstar has a trusted regional brand and loyal customers.", z:"S"},
+    {n:2, t:"Its product designers have strong outdoor-product experience.", z:"S"},
+    {n:3, t:"The company has sufficient funding for controlled expansion.", z:"S"},
+    {n:4, t:"Inventory accuracy has improved to 96%, and average fulfillment time is down to 2.6 days.", z:"S"},
+    {n:5, t:"Fulfillment capacity has not been tested at a national scale.", z:"W"},
+    {n:6, t:"Northstar's mobile checkout process does not fully meet customer expectations.", z:"W"},
+    {n:7, t:"Product-development employees are managing increasing workloads.", z:"W"},
+    {n:8, t:"Northstar's cost structure cannot support frequent large discounts.", z:"W"},
+    {n:9, t:"Product inquiries from neighboring states have increased for three consecutive months.", z:"O"},
+    {n:10, t:"Customers increasingly research and purchase outdoor products through mobile devices.", z:"O"},
+    {n:11, t:"Demand is increasing for durable outdoor products.", z:"O"},
+    {n:12, t:"Customers value ordering online and collecting products through local retailers.", z:"O"},
+    {n:13, t:"National competitors offer faster delivery and frequent discounts.", z:"T"},
+    {n:14, t:"Two target states have introduced additional packaging and recycling requirements.", z:"T"},
+    {n:15, t:"Supplier delays may reduce the availability of waterproof fabric.", z:"T"},
+    {n:16, t:"Higher household costs are making customers more selective about outdoor purchases.", z:"T"}
+  ];
+  var SWOT_ZONES=[
+    {id:"S", label:"Strengths", sub:"Internal", cls:"z-s", icon:IC_S},
+    {id:"W", label:"Weaknesses", sub:"Internal", cls:"z-w", icon:IC_W},
+    {id:"O", label:"Opportunities", sub:"External", cls:"z-o", icon:IC_O},
+    {id:"T", label:"Threats", sub:"External", cls:"z-t", icon:IC_T}
+  ];
+
+  var CONNECTIONS=[
+    {a:{k:"s",t:"Strength: Trusted brand & experienced product designers"}, b:{k:"o",t:"Opportunity: Growing demand for durable outdoor products"},
+     opts:["Expand selectively using durability and product expertise as sources of customer value.","Compete mainly through large discounts.","Stop developing outdoor products."],
+     ans:0, fb:"Northstar can use its brand and product expertise to pursue verified demand without abandoning its established source of customer value."},
+    {a:{k:"w",t:"Weakness: Mobile checkout does not fully meet expectations"}, b:{k:"o",t:"Opportunity: Mobile purchasing is increasing"},
+     opts:["Ignore mobile customers until national expansion is complete.","Improve and test mobile checkout before increasing online demand.","Close the company's retail channel immediately."],
+     ans:1, fb:"The opportunity is credible, but Northstar must address its mobile capability before it can benefit fully from the change."},
+    {a:{k:"s",t:"Strength: Established retailer relationships"}, b:{k:"t",t:"Threat: National competitors offer faster delivery"},
+     opts:["Use retailer pickup and local support to provide a different form of convenience.","End retailer relationships and copy national competitors.","Increase prices without changing the customer experience."],
+     ans:0, fb:"Retailer relationships can help Northstar offer local access and support without matching a national delivery network directly."},
+    {a:{k:"w",t:"Weakness: Cannot support frequent large discounts"}, b:{k:"t",t:"Threat: Competitors use repeated price promotions"},
+     opts:["Enter a prolonged price competition.","Differentiate through durability, service, and product expertise.","Stop monitoring competitor pricing."],
+     ans:1, fb:"Northstar's cost structure makes frequent discounting difficult. Differentiation provides a more realistic strategic position."},
+    {a:{k:"w",t:"Weakness: National fulfillment capacity remains untested"}, b:{k:"t",t:"Threat: Supplier delays may reduce product availability"},
+     opts:["Launch nationally before the supply issue becomes worse.","Phase expansion and establish clear capacity and supply requirements.","Ignore supplier information because it is external."],
+     ans:1, fb:"The combination of limited capacity evidence and supply exposure supports a phased approach with clear execution requirements."}
+  ];
+
+  var PRIORITIES=[
+    {id:"p1", t:"Update packaging procedures before entering states with confirmed requirements.", z:"act"},
+    {id:"p2", t:"Establish a backup source for waterproof fabric before increasing product commitments.", z:"act"},
+    {id:"p3", t:"Improve and test the mobile purchasing process.", z:"build"},
+    {id:"p4", t:"Confirm fulfillment and customer service capacity before entering additional states.", z:"build"},
+    {id:"p5", t:"Track whether competitor discounts become a continuing market pattern.", z:"mon"},
+    {id:"p6", t:"Monitor whether interest in repairable products appears in requests, searches, and sales.", z:"mon"}
+  ];
+  var PRIO_ZONES=[
+    {id:"act", label:"Act Now", sub:"Credible & urgent", cls:"z-act", icon:ICON_CHECK},
+    {id:"build", label:"Build Readiness", sub:"Improve capability first", cls:"z-build", icon:IC_S},
+    {id:"mon", label:"Monitor", sub:"Needs more evidence", cls:"z-mon", icon:IC_EYE}
+  ];
+
+  var DECISIONS=[
+    {t:"Option A · National Price Expansion", d:"Launch across the U.S. and use frequent discounts to compete with national brands."},
+    {t:"Option B · Phased Regional Differentiation", d:"Expand into selected states with demonstrated demand, compete through durable products and retailer support, and set capacity requirements before entering more markets."},
+    {t:"Option C · Immediate Market Withdrawal", d:"Stop direct-to-consumer expansion and remain only in current retail markets."},
+    {t:"Option D · Uncontrolled Digital Expansion", d:"Increase online advertising nationally without first improving mobile checkout, supply reliability, or fulfillment capacity."}
+  ];
+  var DEC_ANS=1;
+  var DEC_FB=[
+    "Frequent discounting works against Northstar's cost structure and abandons its real source of value.",
+    "Best choice. Phased regional differentiation uses Northstar's brand, product expertise, improved operations, and retailer relationships; pursues credible demand for durable products; addresses mobile, capacity, supply, and compliance constraints; avoids depending on frequent discounts; and ties expansion to measurable execution requirements.",
+    "Withdrawing ignores credible demand and the company's genuine strengths — an overreaction to manageable constraints.",
+    "Driving national demand before fixing checkout, supply, and capacity would expose every known weakness at once."
+  ];
+  var EXEC=[
+    {id:"inv", t:"Maintain inventory accuracy above 95 percent", good:true},
+    {id:"ful", t:"Confirm that fulfillment meets the established service target", good:true},
+    {id:"sup", t:"Keep customer support workload within available capacity", good:true},
+    {id:"mar", t:"Confirm that expected margins can absorb market-entry costs", good:true},
+    {id:"match", t:"Match every national competitor discount", good:false},
+    {id:"all", t:"Enter every state at the same time", good:false},
+    {id:"rem", t:"Remove all retailer partnerships", good:false},
+    {id:"adv", t:"Increase advertising before confirming product availability", good:false}
+  ];
+
+  /* ---------- scoring maxes (total 100) ---------- */
+  var MAX_SWOT=40, MAX_CONN=20, MAX_PRIO=18, MAX_DEC=10, MAX_EXEC=12; // = 100
+
+  /* ---------- state ---------- */
+  var reviewed={};                 // stage1
+  var swot={};                     // cardN -> zoneId
+  var swotLocked=false, swotCorrected=false;
+  var connAns={}; var connSubmitted=false;
+  var prio={}; var prioLocked=false, prioCorrected=false;
+  var decision=null; var execSel=[]; var decSubmitted=false;
+
+  /* ============================================================
+     STEPPER / PROGRESS
+     ============================================================ */
+  function setStepper(n){
+    $("stepper").querySelectorAll("li").forEach(function(li){
+      var s=parseInt(li.getAttribute("data-s"),10);
+      li.classList.toggle("done", s<n);
+      if(s===n) li.setAttribute("aria-current","step"); else li.removeAttribute("aria-current");
+    });
+  }
+  function setProgress(n,label,count){
+    setStepper(n);
+    $("viewLabel").textContent=label; $("viewCount").textContent=count||"";
+    var bar=document.querySelector("#app .bar"); bar.setAttribute("aria-valuenow",String(n-1));
+    $("progFill").style.width=((n-1)/5*100)+"%";
+  }
+  function focusHead(){ var h=$("viewBody").querySelector("h2.q"); if(h){ h.setAttribute("tabindex","-1"); h.focus(); } window.scrollTo({top:0,behavior:"smooth"}); }
+
+  /* ============================================================
+     STAGE 1 — EVIDENCE BRIEFING
+     ============================================================ */
+  function renderStage1(){
+    setProgress(1,"Stage 1 · Evidence Briefing", Object.keys(reviewed).length+" of 16 reviewed");
+    var host=$("viewBody"); host.innerHTML="";
+    host.appendChild(el("p","eyebrow","Evidence Briefing"));
+    host.appendChild(el("h2","q","Review all 16 pieces of evidence"));
+    host.appendChild(el("p","lead","Open each card to review it — they are not yet labeled strengths, weaknesses, opportunities, or threats. Review all sixteen to continue."));
+    var grid=el("div","briefgrid");
+    EVIDENCE.forEach(function(e){
+      var b=el("button","bcard"+(reviewed[e.n]?" reviewed":"")); b.type="button";
+      b.setAttribute("aria-pressed", reviewed[e.n]?"true":"false");
+      b.innerHTML='<span class="n">'+e.n+'</span><span class="bt">'+e.t+'</span><span class="rev">'+(reviewed[e.n]?ICON_CHECK+"Reviewed":"Tap to review")+'</span>';
+      b.addEventListener("click",function(){ reviewed[e.n]=true; b.classList.add("reviewed"); b.setAttribute("aria-pressed","true"); b.querySelector(".rev").innerHTML=ICON_CHECK+"Reviewed"; updateS1(); });
+      grid.appendChild(b);
+    });
+    host.appendChild(grid);
+    var act=el("div","actions"); act.appendChild(el("span","selnote",Object.keys(reviewed).length+" of 16 reviewed"));
+    var nav=el("div","navbtns"); var next=el("button","btn","Build the SWOT"); next.id="s1next"; next.type="button"; next.disabled=Object.keys(reviewed).length<16;
+    next.addEventListener("click", renderStage2); nav.appendChild(next); act.appendChild(nav); host.appendChild(act);
+    focusHead();
+    function updateS1(){ var n=Object.keys(reviewed).length; document.querySelector("#viewBody .selnote").textContent=n+" of 16 reviewed"; $("viewCount").textContent=n+" of 16 reviewed"; $("s1next").disabled=(n<16); }
+  }
+
+  /* ============================================================
+     GENERIC PLACEMENT ENGINE (used by SWOT + priorities)
+     cards: [{id,label}], zones:[{id,label,sub,cls,icon}], correctOf(id)->zoneId
+     ============================================================ */
+  function Placement(host, cards, zones, correctOf, opts){
+    var placed={};      // cardId -> zoneId
+    var selected=null;  // cardId
+    var locked=false;
+    opts=opts||{};
+
+    var selbar=el("div","selbar"); host.appendChild(selbar);
+    var tray=el("div","tray");
+    tray.innerHTML='<h4>Unplaced items</h4>';
+    var trayItems=el("div","items"); tray.appendChild(trayItems);
+    host.appendChild(tray);
+    var zonesEl=el("div","zones"+(zones.length===3?" three":""));
+    host.appendChild(zonesEl);
+
+    function label(id){ var c=cards.filter(function(x){return x.id===id;})[0]; return c?c.label:id; }
+    function cnum(id){ var c=cards.filter(function(x){return x.id===id;})[0]; return c&&c.num?c.num:null; }
+
+    function draw(){
+      // selbar
+      if(locked){ selbar.style.display="none"; }
+      else{ selbar.style.display="block";
+        selbar.innerHTML = selected!=null
+          ? 'Selected: <b>'+ (cnum(selected)?("#"+cnum(selected)+" "):"") + label(selected)+'</b> — now choose a category.'
+          : 'Select an item, then choose a category to place it. You can re-select a placed item to move it.';
+      }
+      // tray
+      trayItems.innerHTML="";
+      var un=cards.filter(function(c){return placed[c.id]==null;});
+      if(un.length===0){ trayItems.appendChild(el("span","empty","All items placed.")); }
+      un.forEach(function(c){ trayItems.appendChild(tile(c.id,false)); });
+      // zones
+      zonesEl.innerHTML="";
+      zones.forEach(function(z){
+        var zc=el("div","zone "+z.cls);
+        var zh=el("div","zh");
+        zh.innerHTML='<span class="zi" aria-hidden="true">'+z.icon+'</span><span class="zt">'+z.label+'<small>'+z.sub+'</small></span>';
+        if(!locked){
+          var pb=el("button","placebtn","Place here"); pb.type="button"; pb.disabled=(selected==null);
+          pb.setAttribute("aria-label","Place selected item in "+z.label);
+          pb.addEventListener("click",function(){ if(selected!=null){ placed[selected]=z.id; selected=null; draw(); if(opts.onChange)opts.onChange(); } });
+          zh.appendChild(pb);
+        }
+        zc.appendChild(zh);
+        var slots=el("div","slots");
+        cards.filter(function(c){return placed[c.id]===z.id;}).forEach(function(c){ slots.appendChild(tile(c.id,true)); });
+        zc.appendChild(slots);
+        zonesEl.appendChild(zc);
+      });
+    }
+    function tile(id,inZone){
+      var b=el("button","tile"+(selected===id?" sel":"")); b.type="button";
+      var num=cnum(id);
+      var inner=(num?'<span class="cn">#'+num+'</span>':'')+label(id);
+      if(locked){
+        var ok=(placed[id]===correctOf(id));
+        b.className="tile "+(ok?"ok":"bad"); b.disabled=true;
+        inner+=' <span class="mk">'+(ok?ICON_CHECK+" Correct":ICON_X+" Move")+'</span>';
+      } else {
+        b.addEventListener("click",function(){ selected=(selected===id?null:id); draw(); });
+        b.setAttribute("aria-pressed", selected===id?"true":"false");
+      }
+      b.innerHTML=inner;
+      return b;
+    }
+
+    draw();
+    return {
+      allPlaced:function(){ return cards.every(function(c){return placed[c.id]!=null;}); },
+      correctCount:function(){ return cards.filter(function(c){return placed[c.id]===correctOf(c.id);}).length; },
+      getPlaced:function(){ return placed; },
+      lock:function(){ locked=true; selected=null; draw(); },
+      unlock:function(){ locked=false; draw(); }
+    };
+  }
+
+  /* ============================================================
+     STAGE 2 — BUILD SWOT
+     ============================================================ */
+  var swotEngine=null;
+  function renderStage2(){
+    setProgress(2,"Stage 2 · Build the SWOT","Place all 16");
+    swotLocked=false; swotCorrected=false;
+    var host=$("viewBody"); host.innerHTML="";
+    host.appendChild(el("p","eyebrow","Build the SWOT"));
+    host.appendChild(el("h2","q","Sort each item into a SWOT quadrant"));
+    host.appendChild(el("p","lead","Select an item, then choose a quadrant. Strengths and weaknesses are internal; opportunities and threats are external."));
+    var wrap=el("div","placewrap"); host.appendChild(wrap);
+
+    var cards=EVIDENCE.map(function(e){ return {id:e.n, num:e.n, label:e.t}; });
+    swotEngine=Placement(wrap, cards, SWOT_ZONES, function(id){ return EVIDENCE.filter(function(e){return e.n===id;})[0].z; }, {onChange:updateBtn});
+
+    var fb=el("div","feedback"); fb.id="s2fb"; fb.setAttribute("role","status"); fb.setAttribute("aria-live","polite");
+    fb.innerHTML='<div class="fhead"><span class="tag" id="s2tag"></span><span id="s2title"></span></div><div id="s2body"></div>';
+    host.appendChild(fb);
+
+    var act=el("div","actions"); act.appendChild(el("span","selnote","",""));
+    var nav=el("div","navbtns");
+    var sub=el("button","btn","Submit SWOT"); sub.id="s2submit"; sub.type="button"; sub.disabled=true; sub.addEventListener("click",onSwotSubmit);
+    nav.appendChild(sub); act.appendChild(nav); host.appendChild(act);
+    updateBtn();
+    focusHead();
+    function updateBtn(){ $("s2submit").disabled=!swotEngine.allPlaced(); }
+  }
+  function onSwotSubmit(){
+    if(!swotCorrected){
+      // first submit -> grade, show which are wrong (icon+text), allow ONE correction
+      swotEngine.lock();
+      var correct=swotEngine.correctCount();
+      var fb=$("s2fb"); fb.className="feedback on "+(correct===16?"f-ok":"f-part");
+      $("s2tag").innerHTML=(correct===16?ICON_CHECK+"All correct":ICON_X+"Review placements");
+      $("s2title").textContent=correct+" of 16 placed correctly";
+      $("s2body").innerHTML="<p>Items marked “Move” are in the wrong quadrant. Remember: strengths and weaknesses are <strong>internal</strong> (Northstar's own resources and limits), while opportunities and threats are <strong>external</strong> (market conditions).</p>";
+      if(correct===16){ finishSwot(); return; }
+      swotCorrected=true;
+      swotEngine.unlock();
+      var b=$("s2submit"); b.textContent="Submit correction";
+    } else {
+      finishSwot();
+    }
+  }
+  function finishSwot(){
+    swotEngine.lock(); swotLocked=true;
+    swot=swotEngine.getPlaced();
+    var correct=swotEngine.correctCount();
+    var fb=$("s2fb"); fb.className="feedback on "+(correct>=13?"f-ok":(correct>=8?"f-part":"f-no"));
+    $("s2tag").innerHTML=(correct===16?ICON_CHECK+"Completed":ICON_CHECK+"Locked in");
+    $("s2title").textContent="Final: "+correct+" of 16 correct";
+    $("s2body").innerHTML="<p>Your completed SWOT is set. Strengths and weaknesses describe Northstar internally; opportunities and threats describe the external market. Next, connect the quadrants — factors are strongest when read together.</p>";
+    var b=$("s2submit"); b.textContent="Connect the evidence"; b.className="btn amber";
+    b.replaceWith(b.cloneNode(true)); $("s2submit").addEventListener("click", renderStage3);
+  }
+
+  /* ============================================================
+     STAGE 3 — CONNECT THE EVIDENCE
+     ============================================================ */
+  function renderStage3(){
+    setProgress(3,"Stage 3 · Connect the Evidence","5 connections");
+    connSubmitted=false;
+    var host=$("viewBody"); host.innerHTML="";
+    host.appendChild(el("p","eyebrow","Connect the Evidence"));
+    host.appendChild(el("h2","q","Read the factors together"));
+    host.appendChild(el("p","lead","SWOT factors should be interpreted together, not as four separate lists. For each pair, choose the strongest strategic implication."));
+    CONNECTIONS.forEach(function(c,i){
+      var card=el("div","conn");
+      var pair=el("div","pair");
+      pair.appendChild(el("span","pill "+c.a.k, c.a.t));
+      pair.appendChild(el("span","pill "+c.b.k, c.b.t));
+      card.appendChild(pair);
+      var box=el("div","options"); box.setAttribute("role","radiogroup"); box.setAttribute("aria-label","Connection "+(i+1)+" options");
+      c.opts.forEach(function(txt,oi){
+        var id="c-"+i+"-"+oi;
+        var lab=el("label","opt"+(connAns[i]===oi?" sel":"")); lab.setAttribute("for",id);
+        var inp=el("input"); inp.type="radio"; inp.name="c-"+i; inp.id=id; inp.value=String(oi); if(connAns[i]===oi) inp.checked=true;
+        var bx=el("span","box",ICON_CHECK); bx.setAttribute("aria-hidden","true");
+        lab.appendChild(inp); lab.appendChild(bx); lab.appendChild(el("span","otxt",String.fromCharCode(65+oi)+". "+txt));
+        var bc=el("span","badge b-correct",ICON_CHECK+"Best"); var bw=el("span","badge b-wrong",ICON_X+"Your choice");
+        lab.appendChild(bc); lab.appendChild(bw);
+        inp.addEventListener("change",function(){ connAns[i]=oi; box.querySelectorAll(".opt").forEach(function(o,k){o.classList.toggle("sel",k===oi);}); updateConn(); });
+        box.appendChild(lab);
+      });
+      card.appendChild(box);
+      var cf=el("div","cfb"); cf.id="cfb-"+i; cf.setAttribute("role","status");
+      card.appendChild(cf);
+      host.appendChild(card);
+    });
+    var act=el("div","actions"); act.appendChild(el("span","selnote","0 of 5 answered"));
+    var nav=el("div","navbtns");
+    var sub=el("button","btn","Submit connections"); sub.id="s3submit"; sub.type="button"; sub.disabled=true; sub.addEventListener("click",onConnSubmit);
+    nav.appendChild(sub); act.appendChild(nav); host.appendChild(act);
+    updateConn();
+    focusHead();
+  }
+  function updateConn(){
+    var n=Object.keys(connAns).length;
+    var note=document.querySelector("#viewBody .selnote"); if(note) note.textContent=n+" of 5 answered";
+    var b=$("s3submit"); if(b) b.disabled=(n<5);
+  }
+  function onConnSubmit(){
+    if(connSubmitted){ renderStage4(); return; }
+    connSubmitted=true;
+    CONNECTIONS.forEach(function(c,i){
+      var chosen=connAns[i], ok=(chosen===c.ans);
+      var inputs=document.getElementsByName("c-"+i);
+      for(var k=0;k<inputs.length;k++){
+        var inp=inputs[k], lab=inp.closest(".opt"); inp.disabled=true; lab.classList.add("locked");
+        if(k===chosen) lab.classList.add(ok?"correct":"chosenwrong");
+        if(!ok && k===c.ans) lab.classList.add("correct");
+      }
+      var cf=$("cfb-"+i); cf.className="cfb on "+(ok?"ok":"no");
+      cf.innerHTML='<span class="lb">'+(ok?"Strong link":"Best link: "+String.fromCharCode(65+c.ans))+'</span>'+c.fb;
+    });
+    var b=$("s3submit"); b.textContent="Set strategic priorities"; b.className="btn amber";
+    b.replaceWith(b.cloneNode(true)); $("s3submit").addEventListener("click", renderStage4);
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
+
+  /* ============================================================
+     STAGE 4 — SET PRIORITIES
+     ============================================================ */
+  var prioEngine=null;
+  function renderStage4(){
+    setProgress(4,"Stage 4 · Set Strategic Priorities","Place all 6");
+    prioLocked=false; prioCorrected=false;
+    var host=$("viewBody"); host.innerHTML="";
+    host.appendChild(el("p","eyebrow","Set Strategic Priorities"));
+    host.appendChild(el("h2","q","Sort each priority by urgency and readiness"));
+    host.appendChild(el("p","lead","Place each priority into Act Now (credible & urgent), Build Readiness (needs capability first), or Monitor (needs more evidence)."));
+    var wrap=el("div","placewrap"); host.appendChild(wrap);
+    var cards=PRIORITIES.map(function(p){ return {id:p.id, label:p.t}; });
+    prioEngine=Placement(wrap, cards, PRIO_ZONES, function(id){ return PRIORITIES.filter(function(p){return p.id===id;})[0].z; }, {onChange:function(){ $("s4submit").disabled=!prioEngine.allPlaced(); }});
+    var fb=el("div","feedback"); fb.id="s4fb"; fb.setAttribute("role","status"); fb.setAttribute("aria-live","polite");
+    fb.innerHTML='<div class="fhead"><span class="tag" id="s4tag"></span><span id="s4title"></span></div><div id="s4body"></div>';
+    host.appendChild(fb);
+    var act=el("div","actions"); act.appendChild(el("span","selnote","",""));
+    var nav=el("div","navbtns");
+    var sub=el("button","btn","Submit priorities"); sub.id="s4submit"; sub.type="button"; sub.disabled=true; sub.addEventListener("click",onPrioSubmit);
+    nav.appendChild(sub); act.appendChild(nav); host.appendChild(act);
+    $("s4submit").disabled=!prioEngine.allPlaced();
+    focusHead();
+  }
+  function onPrioSubmit(){
+    if(!prioCorrected){
+      prioEngine.lock();
+      var correct=prioEngine.correctCount();
+      var fb=$("s4fb"); fb.className="feedback on "+(correct===6?"f-ok":"f-part");
+      $("s4tag").innerHTML=(correct===6?ICON_CHECK+"All correct":ICON_X+"Review placements");
+      $("s4title").textContent=correct+" of 6 placed correctly";
+      $("s4body").innerHTML="<p>Act Now items have credible evidence and need a near-term response; Build Readiness items need capability improvement before full execution; Monitor items don't yet have enough evidence for major action.</p>";
+      if(correct===6){ finishPrio(); return; }
+      prioCorrected=true; prioEngine.unlock();
+      $("s4submit").textContent="Submit correction";
+    } else finishPrio();
+  }
+  function finishPrio(){
+    prioEngine.lock(); prioLocked=true; prio=prioEngine.getPlaced();
+    var correct=prioEngine.correctCount();
+    var fb=$("s4fb"); fb.className="feedback on "+(correct>=5?"f-ok":(correct>=3?"f-part":"f-no"));
+    $("s4tag").innerHTML=ICON_CHECK+"Locked in";
+    $("s4title").textContent="Final: "+correct+" of 6 correct";
+    $("s4body").innerHTML="<p>Priorities set. Now bring it together in the executive decision.</p>";
+    var b=$("s4submit"); b.textContent="Make the executive decision"; b.className="btn amber";
+    b.replaceWith(b.cloneNode(true)); $("s4submit").addEventListener("click", renderStage5);
+  }
+
+  /* ============================================================
+     STAGE 5 — EXECUTIVE DECISION
+     ============================================================ */
+  function renderStage5(){
+    setProgress(5,"Stage 5 · Executive Decision","Choose direction + 4 requirements");
+    decSubmitted=false;
+    var host=$("viewBody"); host.innerHTML="";
+    host.appendChild(el("p","eyebrow","Executive Decision"));
+    host.appendChild(el("h2","q","Choose a strategic direction"));
+    host.appendChild(el("p","lead","Select the option that best matches Northstar's internal readiness with external conditions."));
+    var box=el("div","options"); box.setAttribute("role","radiogroup"); box.setAttribute("aria-label","Strategic options");
+    DECISIONS.forEach(function(o,i){
+      var id="d-"+i;
+      var lab=el("label","opt"+(decision===i?" sel":"")); lab.setAttribute("for",id);
+      var inp=el("input"); inp.type="radio"; inp.name="dec"; inp.id=id; inp.value=String(i); if(decision===i) inp.checked=true;
+      var bx=el("span","box",ICON_CHECK); bx.setAttribute("aria-hidden","true");
+      lab.appendChild(inp); lab.appendChild(bx);
+      lab.appendChild(el("span","otxt","<strong>"+o.t+"</strong><br><span style='font-weight:500;color:var(--ink-soft)'>"+o.d+"</span>"));
+      var bc=el("span","badge b-correct",ICON_CHECK+"Best"); var bw=el("span","badge b-wrong",ICON_X+"Your choice");
+      lab.appendChild(bc); lab.appendChild(bw);
+      inp.addEventListener("change",function(){ decision=i; box.querySelectorAll(".opt").forEach(function(o,k){o.classList.toggle("sel",k===i);}); updateDec(); });
+      box.appendChild(lab);
+    });
+    host.appendChild(box);
+
+    // execution requirements
+    host.appendChild(el("p","eyebrow","Execution Requirements"));
+    host.appendChild(el("h2","q","Select the four execution requirements"));
+    host.appendChild(el("p","lead","Choose exactly four requirements that should govern the expansion."));
+    var ebox=el("div","options");
+    EXEC.forEach(function(rq,i){
+      var id="e-"+i; var checked=execSel.indexOf(rq.id)!==-1;
+      var lab=el("label","opt chk"+(checked?" sel":"")); lab.setAttribute("for",id);
+      var inp=el("input"); inp.type="checkbox"; inp.name="exec"; inp.id=id; inp.value=rq.id; if(checked) inp.checked=true;
+      var bx=el("span","box",ICON_CHECK); bx.setAttribute("aria-hidden","true");
+      lab.appendChild(inp); lab.appendChild(bx); lab.appendChild(el("span","otxt",rq.t));
+      var bc=el("span","badge b-correct",ICON_CHECK+"Required"); var bw=el("span","badge b-wrong",ICON_X+"Not required");
+      lab.appendChild(bc); lab.appendChild(bw);
+      inp.addEventListener("change",function(){ toggleExec(rq.id, inp, lab); updateDec(); });
+      ebox.appendChild(lab);
+    });
+    host.appendChild(ebox);
+
+    var fb=el("div","feedback"); fb.id="s5fb"; fb.setAttribute("role","status"); fb.setAttribute("aria-live","polite");
+    fb.innerHTML='<div class="fhead"><span class="tag" id="s5tag"></span><span id="s5title"></span></div><div id="s5body"></div>';
+    host.appendChild(fb);
+    var act=el("div","actions"); act.appendChild(el("span","selnote",""));
+    var nav=el("div","navbtns");
+    var sub=el("button","btn","Submit decision"); sub.id="s5submit"; sub.type="button"; sub.disabled=true; sub.addEventListener("click",onDecSubmit);
+    nav.appendChild(sub); act.appendChild(nav); host.appendChild(act);
+    updateDec();
+    focusHead();
+  }
+  function toggleExec(id, inp, lab){
+    var pos=execSel.indexOf(id);
+    if(pos===-1){ if(execSel.length>=4){ inp.checked=false; return; } execSel.push(id); lab.classList.add("sel"); }
+    else { execSel.splice(pos,1); lab.classList.remove("sel"); }
+  }
+  function updateDec(){
+    var note=document.querySelector("#viewBody .selnote");
+    if(note) note.textContent=(decision!=null?"Direction chosen · ":"Choose a direction · ")+execSel.length+" of 4 requirements";
+    var b=$("s5submit"); if(b) b.disabled=!(decision!=null && execSel.length===4);
+  }
+  function onDecSubmit(){
+    if(decSubmitted){ renderResults(); return; }
+    decSubmitted=true;
+    var decOK=(decision===DEC_ANS);
+    // lock decision options
+    var dinputs=document.getElementsByName("dec");
+    for(var k=0;k<dinputs.length;k++){ var inp=dinputs[k], lab=inp.closest(".opt"); inp.disabled=true; lab.classList.add("locked");
+      if(k===decision) lab.classList.add(decOK?"correct":"chosenwrong"); if(!decOK && k===DEC_ANS) lab.classList.add("correct"); }
+    // lock exec
+    var einputs=document.getElementsByName("exec");
+    for(var j=0;j<einputs.length;j++){ var e=einputs[j], elab=e.closest(".opt"), rq=EXEC[j]; e.disabled=true; elab.classList.add("locked");
+      var chosen=execSel.indexOf(rq.id)!==-1;
+      if(chosen) elab.classList.add(rq.good?"correct":"chosenwrong");
+      else if(rq.good) elab.classList.add("correct"); }
+    var goodChosen=execSel.filter(function(id){return EXEC.filter(function(r){return r.id===id;})[0].good;}).length;
+    var fb=$("s5fb"); fb.className="feedback on "+((decOK&&goodChosen===4)?"f-ok":"f-part");
+    $("s5tag").innerHTML=(decOK?ICON_CHECK+"Sound decision":ICON_X+"Reconsider");
+    $("s5title").textContent = decOK ? "Phased Regional Differentiation" : "Best choice: Option B — Phased Regional Differentiation";
+    $("s5body").innerHTML="<p>"+DEC_FB[decision]+"</p>"+(decOK?"":"<p><strong>Why B:</strong> "+DEC_FB[1]+"</p>")+
+      "<p>The four execution requirements — maintain inventory accuracy above 95%, meet the fulfillment service target, keep support workload within capacity, and confirm margins can absorb entry costs — tie expansion to measurable readiness.</p>";
+    var b=$("s5submit"); b.textContent="See results dashboard"; b.className="btn amber";
+    b.replaceWith(b.cloneNode(true)); $("s5submit").addEventListener("click", renderResults);
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
+
+  /* ============================================================
+     SCORING
+     ============================================================ */
+  function scores(){
+    var swotC = swotEngine? swotEngine.correctCount():0;             // /16
+    var connC = CONNECTIONS.filter(function(c,i){return connAns[i]===c.ans;}).length; // /5
+    var prioC = prioEngine? prioEngine.correctCount():0;             // /6
+    var decOK = (decision===DEC_ANS)?1:0;
+    var execC = execSel.filter(function(id){return EXEC.filter(function(r){return r.id===id;})[0].good;}).length; // /4
+    var sSwot=Math.round(swotC/16*MAX_SWOT);
+    var sConn=Math.round(connC/5*MAX_CONN);
+    var sPrio=Math.round(prioC/6*MAX_PRIO);
+    var sDec=decOK*MAX_DEC;
+    var sExec=Math.round(execC/4*MAX_EXEC);
+    return {swotC:swotC, connC:connC, prioC:prioC, decOK:decOK, execC:execC,
+      sSwot:sSwot, sConn:sConn, sPrio:sPrio, sDec:sDec, sExec:sExec,
+      total:sSwot+sConn+sPrio+sDec+sExec};
+  }
+
+  /* ============================================================
+     RESULTS DASHBOARD
+     ============================================================ */
+  function renderResults(){
+    setStepper(6);
+    $("viewLabel").textContent="Results · Decision Dashboard"; $("viewCount").textContent="Complete";
+    document.querySelector("#app .bar").setAttribute("aria-valuenow","5"); $("progFill").style.width="100%";
+    var r=scores();
+    var host=$("viewBody"); host.innerHTML="";
+    host.appendChild(el("p","eyebrow","Results"));
+    host.appendChild(el("h2","q","Strategic Decision Dashboard"));
+
+    var ring=el("div","score-ring");
+    ring.innerHTML='<div class="ring" style="--p:'+r.total+'"><div class="inner"><div class="num">'+r.total+'</div><div class="den">of 100</div></div></div>';
+    var head, sub, conc;
+    if(r.total>=80){ head="Strong Strategic Diagnosis"; sub="Internal and external evidence integrated, constraints identified, strategy aligned.";
+      conc="<b>Strong Strategic Diagnosis:</b> You correctly integrated internal and external evidence, identified execution constraints, and selected a strategy aligned with Northstar's position."; }
+    else if(r.total>=50){ head="Developing Strategic Diagnosis"; sub="Several key factors identified — review how the quadrants and constraints connect.";
+      conc="<b>Developing Strategic Diagnosis:</b> You identified several important SWOT factors but should review how strengths, weaknesses, opportunities, threats, and constraints connect."; }
+    else { head="Needs Further Review"; sub="Revisit internal vs. external factors and how combined evidence supports priorities.";
+      conc="<b>Needs Further Review:</b> Review the difference between internal and external factors and how combined SWOT evidence supports strategic priorities."; }
+    ring.appendChild(el("div","score-msg","<h2>"+head+"</h2><p>"+sub+"</p>"));
+    host.appendChild(ring);
+
+    var bd=el("div","breakdown");
+    bd.appendChild(brow("SWOT classification", r.sSwot, MAX_SWOT, r.swotC+" / 16 cards"));
+    bd.appendChild(brow("Evidence connections", r.sConn, MAX_CONN, r.connC+" / 5"));
+    bd.appendChild(brow("Priority setting", r.sPrio, MAX_PRIO, r.prioC+" / 6"));
+    bd.appendChild(brow("Executive decision", r.sDec, MAX_DEC, r.decOK?"Option B ✓":"Not Option B"));
+    bd.appendChild(brow("Execution requirements", r.sExec, MAX_EXEC, r.execC+" / 4"));
+    host.appendChild(bd);
+
+    host.appendChild(el("div","conclusion",conc));
+
+    var act=el("div","actions"); act.appendChild(el("span",null,""));
+    var nav=el("div","navbtns");
+    var vs=el("button","btn ghost small","Review completed SWOT"); vs.type="button"; vs.addEventListener("click",function(){ renderReviewSWOT(); });
+    var vf=el("button","btn ghost small","Review feedback"); vf.type="button"; vf.addEventListener("click",function(){ renderReviewFeedback(); });
+    var rs=el("button","btn small","Restart activity"); rs.type="button"; rs.addEventListener("click", restart);
+    nav.appendChild(vs); nav.appendChild(vf); nav.appendChild(rs); act.appendChild(nav); host.appendChild(act);
+    focusHead();
+  }
+  function brow(name,got,max,detail){
+    var d=el("div","brow"); var pctw=Math.round(got/max*100);
+    d.innerHTML='<span class="bname">'+name+' <span style="color:var(--ink-faint);font-weight:600">· '+detail+'</span></span><span class="btrack" aria-hidden="true"><span style="width:'+pctw+'%"></span></span><span class="bnum">'+got+' / '+max+'</span>';
+    return d;
+  }
+
+  /* ---------- Review: completed SWOT (correct answer key matrix) ---------- */
+  function renderReviewSWOT(){
+    var host=$("viewBody"); host.innerHTML="";
+    host.appendChild(el("p","eyebrow","Review"));
+    host.appendChild(el("h2","q","Completed SWOT matrix"));
+    host.appendChild(el("p","lead","The evidence organized into the four quadrants. Strengths and weaknesses are internal; opportunities and threats are external."));
+    var view=el("div","swotview");
+    SWOT_ZONES.forEach(function(z){
+      var q=el("div","svq "+z.cls);
+      q.innerHTML='<div class="zh"><span class="zi" aria-hidden="true">'+z.icon+'</span><span class="zt">'+z.label+' <small style="color:var(--ink-faint);font-weight:600">('+z.sub+')</small></span></div>';
+      var ul=el("ul");
+      EVIDENCE.filter(function(e){return e.z===z.id;}).forEach(function(e){ ul.appendChild(el("li",null,e.t)); });
+      q.appendChild(ul); view.appendChild(q);
+    });
+    host.appendChild(view);
+    backTo();
+  }
+  /* ---------- Review: all feedback ---------- */
+  function renderReviewFeedback(){
+    var host=$("viewBody"); host.innerHTML="";
+    host.appendChild(el("p","eyebrow","Review"));
+    host.appendChild(el("h2","q","Feedback summary"));
+    var box=el("div","breakdown");
+    // connections
+    CONNECTIONS.forEach(function(c,i){
+      var ok=(connAns[i]===c.ans);
+      var d=el("div","conn");
+      d.innerHTML='<div class="cfb on '+(ok?"ok":"no")+'"><span class="lb">Connection '+(i+1)+(ok?" · Correct":" · Best: "+String.fromCharCode(65+c.ans))+'</span>'+c.fb+'</div>';
+      box.appendChild(d);
+    });
+    // decision
+    var dok=(decision===DEC_ANS);
+    var dd=el("div","conn");
+    dd.innerHTML='<div class="cfb on '+(dok?"ok":"no")+'"><span class="lb">Executive decision'+(dok?" · Option B":" · Best: Option B")+'</span>'+DEC_FB[1]+'</div>';
+    box.appendChild(dd);
+    host.appendChild(box);
+    backTo();
+  }
+  function backTo(){
+    var act=el("div","actions"); act.appendChild(el("span",null,""));
+    var nav=el("div","navbtns"); var b=el("button","btn","Back to results"); b.type="button"; b.addEventListener("click",renderResults);
+    nav.appendChild(b); act.appendChild(nav); $("viewBody").appendChild(act);
+    focusHead();
+  }
+
+  /* ============================================================
+     START / RESET
+     ============================================================ */
+  function resetState(){
+    reviewed={}; swot={}; swotEngine=null; swotLocked=false; swotCorrected=false;
+    connAns={}; connSubmitted=false; prio={}; prioEngine=null; prioLocked=false; prioCorrected=false;
+    decision=null; execSel=[]; decSubmitted=false;
+  }
+  function start(){ resetState(); $("intro").classList.add("hidden"); $("app").classList.remove("hidden"); renderStage1(); }
+  function restart(){ resetState(); $("app").classList.add("hidden"); $("intro").classList.remove("hidden"); window.scrollTo({top:0,behavior:"smooth"}); $("startBtn").focus(); }
+
+  $("startBtn").addEventListener("click", start);
+})();
+</script>
+</body>
+</html>
